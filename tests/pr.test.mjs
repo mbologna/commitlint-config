@@ -34,6 +34,7 @@ function run(env, answers) {
       PATH: `${dir}:${process.env.PATH}`,
       REPO: "o/r",
       NO_COLOR: "1",
+      COMMITLINT_PR_RETRY_DELAY_MS: "1",
       ...env,
     },
   });
@@ -91,4 +92,49 @@ test("push after a force push falls back to the head commit", () => {
 
 test("neither a pull request nor a push is a usage error", () => {
   assert.equal(run({}, {}).status, 2);
+});
+
+// A stub gh that fails the first `fails` calls with `error`, then lists one commit.
+function flaky(fails, error) {
+  const dir = mkdtempSync(join(tmpdir(), "pr-"));
+  writeFileSync(
+    join(dir, "gh"),
+    `#!/bin/sh
+n=$(cat "${dir}/count" 2>/dev/null || echo 0); echo $((n + 1)) > "${dir}/count"
+if [ "$n" -lt ${fails} ]; then echo "gh: ${error}" >&2; exit 1; fi
+echo '${json(["feat: x"])}'
+`
+  );
+  chmodSync(join(dir, "gh"), 0o755);
+  const r = spawnSync(process.execPath, [BIN], {
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      PATH: `${dir}:${process.env.PATH}`,
+      REPO: "o/r",
+      PR: "1",
+      NO_COLOR: "1",
+      COMMITLINT_PR_RETRY_DELAY_MS: "1",
+    },
+  });
+  return { status: r.status, out: r.stdout + r.stderr };
+}
+
+test("a 5xx from the API is retried", () => {
+  const r = flaky(2, "Server Error (HTTP 502)");
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /retrying \(2\/3\)/);
+  assert.match(r.out, /1 commits linted, 0 failed/);
+});
+
+test("a 5xx that persists fails after the last attempt", () => {
+  const r = flaky(9, "Server Error (HTTP 502)");
+  assert.equal(r.status, 2);
+  assert.match(r.out, /retrying \(3\/3\)/);
+});
+
+test("a 4xx from the API is not retried", () => {
+  const r = flaky(1, "Not Found (HTTP 404)");
+  assert.equal(r.status, 2);
+  assert.doesNotMatch(r.out, /retrying/);
 });

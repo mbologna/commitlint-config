@@ -21,11 +21,29 @@ const { REPO, PR, BEFORE, AFTER } = process.env;
 const MAX = 250;
 const NO_COMMIT = /^0+$/;
 
+// GitHub's API answers the odd request with a 5xx or drops the connection;
+// failing the check on one of those fails a pull request for nothing. Retry
+// those, never a 4xx: a 404 is an answer (the compare fallback relies on it).
+const ATTEMPTS = 4;
+const TRANSIENT = /HTTP 5\d\d|HTTP 429|timeout|connection reset|EOF/i;
+const RETRY_DELAY_MS = Number(process.env.COMMITLINT_PR_RETRY_DELAY_MS ?? 5000);
+
+function sleep(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 function gh(args) {
-  return spawnSync("gh", ["api", ...args], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  for (let attempt = 1; ; attempt += 1) {
+    const r = spawnSync("gh", ["api", ...args], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    if (r.status === 0 || attempt === ATTEMPTS || !TRANSIENT.test(r.stderr)) return r;
+    console.log(
+      `gh api ${args.find((a) => a.startsWith("repos/"))}: ${r.stderr.trim()}; retrying (${attempt}/${ATTEMPTS - 1})`
+    );
+    sleep(RETRY_DELAY_MS * attempt);
+  }
 }
 
 function parse(stdout) {
