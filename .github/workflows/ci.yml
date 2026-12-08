@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   node:
-    uses: mbologna/.github/.github/workflows/node-ci.yml@9f87ecddca50363e8e60d1c3f22edc1bfb10e762 # main
+    uses: mbologna/.github/.github/workflows/node-ci.yml@fa4608cbce429be870ae018fd43c70fcee44d110 # main
     with:
       node_version: "26"
       enable_audit: true
@@ -36,7 +36,7 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
-    uses: mbologna/.github/.github/workflows/docker-ci.yml@9f87ecddca50363e8e60d1c3f22edc1bfb10e762 # main
+    uses: mbologna/.github/.github/workflows/docker-ci.yml@fa4608cbce429be870ae018fd43c70fcee44d110 # main
     with:
       image_name: commitlint-config
       # Only release tags publish the image (auto-release dispatches their
@@ -57,7 +57,7 @@ jobs:
     permissions:
       contents: write
       actions: write
-    uses: mbologna/.github/.github/workflows/auto-release.yml@9f87ecddca50363e8e60d1c3f22edc1bfb10e762 # main
+    uses: mbologna/.github/.github/workflows/auto-release.yml@fa4608cbce429be870ae018fd43c70fcee44d110 # main
     with:
       strategy: conventional
       image: ghcr.io/mbologna/commitlint-config
@@ -71,6 +71,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: mbologna/.github/.github/workflows/npm-publish.yml@9f87ecddca50363e8e60d1c3f22edc1bfb10e762 # main
+    uses: mbologna/.github/.github/workflows/npm-publish.yml@fa4608cbce429be870ae018fd43c70fcee44d110 # main
     with:
       node_version: "26"
