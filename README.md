@@ -13,7 +13,10 @@ and deviates only where its comments say why:
   `update <topic> from <old> to <new> (<type>)` headers may run to 100:
   [image-cve-alert](https://github.com/mbologna/image-cve-alert) parses that
   wording to fast-track CVE fixes, so it is never shortened.
-- **Body lines of at most 72 columns**, so `git log` fits 80.
+- **Body lines of at most 72 columns**, so `git log` fits 80. The update
+  lines of Renovate's group commits (`- <package> from <old> to <new>`, which
+  the shared preset writes and auto-release reads for the release notes) may
+  run to 100.
 - **No attribution trailers**: no `Co-authored-by` line at all, and no
   "Generated with" line naming an AI tool.
 - **Lowercase scopes.** The scope list belongs to each repository.

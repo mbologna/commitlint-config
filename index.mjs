@@ -79,6 +79,26 @@ function humanHeaderMaxLength({ header }, _when = "always", max = 72) {
   ];
 }
 
+// The body lines of a Renovate group update (`chore(deps): update
+// dependencies (maintenance)`): the shared preset lists each update on a
+// line of its own, `- <package> from <old> to <new>`, which auto-release
+// reads for the release notes. A long package name or two Go pseudo-versions
+// run past 72, and a line Renovate wrote cannot be rewrapped, so such lines
+// may use config-conventional's own 100; every other body line keeps 72.
+const RENOVATE_COMMIT = /^(chore|fix)\((deps|security)\): update /;
+const RENOVATE_BODY_LINE = /^- \S+ from \S+ to \S+( \(\w+\))?$/;
+
+function humanBodyMaxLineLength({ header, body }, _when = "always", max = 72) {
+  const renovate = RENOVATE_COMMIT.test(header ?? "");
+  const long = (body ?? "")
+    .split("\n")
+    .filter((line) => line.length > max && !(renovate && RENOVATE_BODY_LINE.test(line)));
+  return [
+    long.length === 0,
+    `body lines must not be longer than ${max} characters (Renovate's update lines may run to 100)`,
+  ];
+}
+
 export default {
   extends: [resolvePreset()],
   // commitlint keeps one inline plugin object: a repo config that adds plugin
@@ -88,6 +108,7 @@ export default {
       rules: {
         "no-attribution-trailers": noAttributionTrailers,
         "human-header-max-length": humanHeaderMaxLength,
+        "human-body-max-line-length": humanBodyMaxLineLength,
       },
     },
   ],
@@ -97,8 +118,11 @@ export default {
     // Renovate's update headers, which keep the preset's 100 (see above)
     "header-max-length": [2, "always", 100],
     "human-header-max-length": [2, "always", 72],
-    // git log indents bodies by 4 columns, so 72 fits 80; preset: 100
-    "body-max-line-length": [2, "always", 72],
+    // git log indents bodies by 4 columns, so 72 fits 80, except the update
+    // lines of Renovate's group commits, which keep the preset's 100 (see
+    // above)
+    "body-max-line-length": [2, "always", 100],
+    "human-body-max-line-length": [2, "always", 72],
     // Preset warning, off: a wrapped body line starting with `word: ` parses
     // as a trailer token, so it only ever fired as a false positive
     "footer-leading-blank": [0],

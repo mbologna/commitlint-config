@@ -2,7 +2,7 @@ name: Conventional commits
 description: >-
   Lint every commit of the pull request, or of the push, with commitlint-config-mbologna:
   config-conventional, 72-column header and body lines (Renovate's update
-  headers up to 100), no Co-authored-by or AI "Generated with" lines, no
+  headers and group update lines up to 100), no Co-authored-by or AI "Generated with" lines, no
   fixup!, squash! or amend! commits, and, on a checkout with full history, no
   commit that puts files back to older versions without saying so.
 
