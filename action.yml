@@ -55,7 +55,14 @@ runs:
             export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
             git clone -q --bare --filter=blob:none "$url" "$dir"
           fi
-          [ -z "$PR" ] || git -C "$dir" fetch -q origin "+refs/pull/$PR/head:refs/pull-head"
+          # A same-repository pull request's head is on its branch, so the
+          # clone has it. Else fetch it: from refs/pull/N/head, or by its SHA,
+          # since GitHub can create the merge ref of a new pull request
+          # without its head ref (auto-release#57 failed here).
+          if [ -n "$PR" ] && ! git -C "$dir" cat-file -e "$HEAD^{commit}" 2>/dev/null; then
+            git -C "$dir" fetch -q origin "+refs/pull/$PR/head:refs/pull-head" 2>/dev/null ||
+              git -C "$dir" fetch -q origin "$HEAD"
+          fi
         fi
         cd "$dir"
         if [ -n "$BASE" ]; then
