@@ -59,7 +59,26 @@ test("Renovate's update headers may run to 100 characters", { skip }, () => {
 
 test("body lines fit 72 characters", { skip }, () => {
   assert.equal(lint(`fix: x\n\n${"b".repeat(72)}\n`).status, 0);
-  assert.match(lint(`fix: x\n\n${"b".repeat(73)}\n`).out, /\[body-max-line-length\]/);
+  assert.match(
+    lint(`fix: x\n\n${"b".repeat(73)}\n`).out,
+    /\[human-body-max-line-length\]/
+  );
+});
+
+test("Renovate's group update lines may run to 100 characters", { skip }, () => {
+  const line = (name) =>
+    `- ${name} from v0.0.0-20261101000000-0123456789ab to v0.0.0-20261201000000-ba9876543210`;
+  const group = (body) => `chore(deps): update dependencies (maintenance)\n\n${body}\n`;
+  assert.equal(line("golang.org/x/net").length, 96);
+  assert.equal(lint(group(line("golang.org/x/net"))).status, 0);
+  assert.equal(lint(group("- .github from c64d48f to 12290f8 (digest)")).status, 0);
+  // Past 100, or not an update line, or not a Renovate commit: the usual limits
+  assert.match(lint(group(line("x".repeat(30)))).out, /\[body-max-line-length\]/);
+  assert.match(lint(group("b".repeat(73))).out, /\[human-body-max-line-length\]/);
+  assert.match(
+    lint(`fix: x\n\n${line("golang.org/x/net")}\n`).out,
+    /\[human-body-max-line-length\]/
+  );
 });
 
 test("a body line shaped like a trailer is no footer warning", { skip }, () => {
@@ -102,7 +121,7 @@ test("a forge's squash message fails: unwrapped description, co-author", { skip 
     "Reviewed-on: https://codeberg.org/mbologna/infra/pulls/647",
   ].join("\n");
   const { out } = lint(`${squash}\n`);
-  assert.match(out, /\[body-max-line-length\]/);
+  assert.match(out, /\[human-body-max-line-length\]/);
   assert.match(out, /\[no-attribution-trailers\]/);
 });
 
