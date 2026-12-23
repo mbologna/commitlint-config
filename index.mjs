@@ -62,14 +62,16 @@ function noAttributionTrailers({ raw }) {
   ];
 }
 
-// Renovate's update headers, in the shared preset's wording `update <topic>
-// from <old> to <new> (<type>)`: image-cve-alert reads the topic, both
-// versions and the type from them to fast-track CVE fixes, and a long image
-// tag runs one to 93 characters. They may use config-conventional's own 100;
-// every other header keeps 72. The optional ` (#N)` is image-cve-alert's
-// merge commit for an expedited fix, titled fix(security).
+// Renovate's update headers: the shared preset's wording `update <topic>
+// from <old> to <new> (<type>)`, which image-cve-alert reads to fast-track CVE
+// fixes, and Renovate's own `update <dep> Docker tag to <new>` where a
+// repository's config words it. A long image tag runs one to 93 characters,
+// so they may use config-conventional's own 100; every other header keeps 72.
+// The types are the preset's: chore or fix for what ships, ci for tooling,
+// build(dev-deps) for dev dependencies. The optional ` (#N)` is
+// image-cve-alert's merge commit for an expedited fix, titled fix(security).
 const RENOVATE_UPDATE =
-  /^(chore|fix)\((deps|security)\): update .+ from \S+ to \S+ \(\w+\)( \(#\d+\))?$/;
+  /^(chore|fix|build|ci)\((deps|dev-deps|security)\): update \S+.* to \S+( \(\w+\))?( \(#\d+\))?$/;
 
 function humanHeaderMaxLength({ header }, _when = "always", max = 72) {
   const h = header ?? "";
@@ -81,12 +83,13 @@ function humanHeaderMaxLength({ header }, _when = "always", max = 72) {
 
 // The body lines of a Renovate group update (`chore(deps): update
 // dependencies (maintenance)`): the shared preset lists each update on a
-// line of its own, `- <package> from <old> to <new>`, which auto-release
+// line of its own, `- <package> from <old> to <new>`, marked ` [tooling]` or
+// ` [dev]` when it ships nothing to a user, which auto-release
 // reads for the release notes. A long package name or two Go pseudo-versions
 // run past 72, and a line Renovate wrote cannot be rewrapped, so such lines
 // may use config-conventional's own 100; every other body line keeps 72.
-const RENOVATE_COMMIT = /^(chore|fix)\((deps|security)\): update /;
-const RENOVATE_BODY_LINE = /^- \S+ from \S+ to \S+( \(\w+\))?$/;
+const RENOVATE_COMMIT = /^(chore|fix|build|ci)\((deps|dev-deps|security)\): update /;
+const RENOVATE_BODY_LINE = /^- \S+ from \S+ to \S+( \(\w+\))?( \[(tooling|dev)\])?$/;
 
 function humanBodyMaxLineLength({ header, body }, _when = "always", max = 72) {
   const renovate = RENOVATE_COMMIT.test(header ?? "");

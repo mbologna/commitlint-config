@@ -9,10 +9,12 @@ and GitLab, and the CI tools that enforce them.
 [`@commitlint/config-conventional`](https://www.npmjs.com/package/@commitlint/config-conventional)
 and deviates only where its comments say why:
 
-- **Headers of at most 72 characters.** Renovate's
-  `update <topic> from <old> to <new> (<type>)` headers may run to 100:
-  [image-cve-alert](https://github.com/mbologna/image-cve-alert) parses that
-  wording to fast-track CVE fixes, so it is never shortened.
+- **Headers of at most 72 characters.** Renovate's update headers may run to
+  100: the preset's `update <topic> from <old> to <new> (<type>)`, which
+  [image-cve-alert](https://github.com/mbologna/image-cve-alert) parses to
+  fast-track CVE fixes and so is never shortened, and Renovate's own
+  `update <dep> Docker tag to <new>`, with the types `chore`/`fix` (`deps`,
+  `security`), `ci(deps)` and `build(dev-deps)`.
 - **Body lines of at most 72 columns**, so `git log` fits 80. The update
   lines of Renovate's group commits (`- <package> from <old> to <new>`, which
   the shared preset writes and auto-release reads for the release notes) may
