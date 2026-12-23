@@ -57,6 +57,28 @@ test("Renovate's update headers may run to 100 characters", { skip }, () => {
   );
 });
 
+test("Renovate's own wording and the tooling types may run to 100 too", { skip }, () => {
+  // restic-backup !32: Renovate's default topic for an image in .circleci/
+  const own =
+    "chore(deps): update ghcr.io/mbologna/commitlint-config Docker tag to v0.5.0";
+  assert.ok(own.length > 72);
+  assert.equal(lint(`${own}\n`).status, 0);
+  assert.equal(lint(`${own.replace(/^chore/, "ci")}\n`).status, 0);
+  assert.equal(
+    lint(
+      `build(dev-deps): update npm/stylelint-config-standard-scss from 16.0.0 to 17.0.0 (major)\n`
+    ).status,
+    0
+  );
+  // a human header naming an update still keeps 72
+  assert.match(
+    lint(
+      `chore(deps): update the toolchain and explain at length why in a header that is too long\n`
+    ).out,
+    /\[human-header-max-length\]/
+  );
+});
+
 test("body lines fit 72 characters", { skip }, () => {
   assert.equal(lint(`fix: x\n\n${"b".repeat(72)}\n`).status, 0);
   assert.match(
