@@ -95,8 +95,8 @@ test("Renovate's group update lines may run to 100 characters", { skip }, () => 
   assert.equal(lint(group(line("golang.org/x/net"))).status, 0);
   assert.equal(lint(group("- .github from c64d48f to 12290f8 (digest)")).status, 0);
   // the preset's tooling and dev markers
-  assert.equal(lint(group(`${line("golang.org/x/tools")} [tooling]`)).status, 0);
-  assert.equal(lint(group(`${line("golang.org/x/mod")} [dev]`)).status, 0);
+  assert.equal(lint(group(`${line("x/tools")} [tooling]`)).status, 0);
+  assert.equal(lint(group(`${line("x/mod")} [dev]`)).status, 0);
   // Past 100, or not an update line, or not a Renovate commit: the usual limits
   assert.match(lint(group(line("x".repeat(30)))).out, /\[body-max-line-length\]/);
   assert.match(lint(group("b".repeat(73))).out, /\[human-body-max-line-length\]/);
