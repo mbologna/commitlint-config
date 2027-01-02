@@ -1,4 +1,4 @@
-FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 
 # Install exactly what package-lock.json pins, without the dev tools.
 WORKDIR /opt/commitlint-config
@@ -11,7 +11,7 @@ COPY bin/ bin/
 # Alpine's own nodejs package rather than the node image: a CI job pulls this
 # image on every merge request, and the node image's runtime layer alone
 # outweighs this whole image (57 MB against 37 MB compressed).
-FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # git: commitlint-range reads the commits of the range it lints. A CI job runs
 # this image on a checkout owned by another user (GitLab clones as root, the
 # job runs as node), which git refuses as "dubious ownership" unless trusted.
